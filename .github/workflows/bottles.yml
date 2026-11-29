@@ -1,0 +1,40 @@
+name: Build Porthole bottles
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  bottle:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    env:
+      FORMULA: jordanmessina/tap/porthole
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Build the formula at this revision
+        run: |
+          brew tap jordanmessina/tap
+          tap=$(brew --repository jordanmessina/tap)
+          git -C "$tap" fetch origin "$GITHUB_SHA"
+          git -C "$tap" checkout --detach "$GITHUB_SHA"
+          brew install --build-bottle "$FORMULA"
+      - name: Create and test the bottle
+        run: |
+          version=$(brew info --json=v2 "$FORMULA" | jq -er '.formulae[0].versions.stable')
+          test "$(porthole --version)" = "porthole $version"
+          mkdir bottles && cd bottles
+          brew bottle --json --root-url="https://github.com/jordanmessina/porthole/releases/download/v$version" "$FORMULA"
+          brew uninstall "$FORMULA"
+          brew install ./*.bottle*.tar.gz
+          jq -e '.poured_from_bottle == true' "$(brew --prefix "$FORMULA")/INSTALL_RECEIPT.json"
+          brew test "$FORMULA"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: porthole-${{ matrix.runner }}
+          path: bottles/
+          if-no-files-found: error
+          retention-days: 7
