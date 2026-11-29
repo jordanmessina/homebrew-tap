@@ -1,0 +1,28 @@
+name: Test Porthole
+
+on:
+  push:
+    branches: [main]
+    paths: [Formula/porthole.rb, .github/workflows/porthole.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install-and-test:
+    runs-on: macos-15
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - name: Install from the public tap
+        run: |
+          brew install jordanmessina/tap/porthole
+          porthole --version
+          brew test jordanmessina/tap/porthole
+      - name: Check the formula
+        env:
+          HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
+        run: |
+          brew style jordanmessina/tap/porthole
+          brew audit --strict --online jordanmessina/tap/porthole
