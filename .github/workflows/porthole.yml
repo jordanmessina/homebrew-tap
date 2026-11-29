@@ -11,16 +11,21 @@ permissions:
 
 jobs:
   install-and-test:
-    runs-on: macos-15
+    strategy:
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     env:
       HOMEBREW_NO_AUTO_UPDATE: "1"
     steps:
       - name: Install from the public tap
         run: |
           brew install jordanmessina/tap/porthole
+          jq -e '.poured_from_bottle == true' "$(brew --prefix jordanmessina/tap/porthole)/INSTALL_RECEIPT.json"
           porthole --version
           brew test jordanmessina/tap/porthole
       - name: Check the formula
+        if: matrix.runner == 'macos-15'
         env:
           HOMEBREW_GITHUB_API_TOKEN: ${{ github.token }}
         run: |
