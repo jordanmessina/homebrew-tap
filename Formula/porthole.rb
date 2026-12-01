@@ -1,15 +1,9 @@
 class Porthole < Formula
   desc "Watch a single macOS window live in a terminal"
   homepage "https://github.com/jordanmessina/porthole"
-  url "https://github.com/jordanmessina/porthole/archive/refs/tags/v0.2.0.tar.gz"
-  sha256 "8c44fabf0f36667c1eaa8752e8e8455c1978e6694240e76a8135489c512b4ea9"
+  url "https://github.com/jordanmessina/porthole/archive/refs/tags/v0.2.1.tar.gz"
+  sha256 "bb0a98e578d90ef9f890fa866f70d53f009a1e2bf8dcc48cf27f5bf297503ee7"
   license "Apache-2.0"
-
-  bottle do
-    root_url "https://github.com/jordanmessina/porthole/releases/download/v0.2.0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "54fe20e42913fee8ee97acb0e1dc712fff68118b99628c55e369ce3f9cc5ec3c"
-    sha256 cellar: :any_skip_relocation, sequoia:       "dba8e9db2f015c0d3a4f1abb182a5f9d089642ec7ae154eebf25e61ef325512d"
-  end
 
   depends_on macos: :sonoma
   uses_from_macos "swift" => :build
